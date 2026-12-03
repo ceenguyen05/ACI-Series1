@@ -115,14 +115,14 @@ may start with bots after three minutes instead of forcing an extreme skill mism
 * This is an **anonymous device profile**, not an email/Steam/Riot account integration.
   Clearing browser storage loses the credential; another device/browser gets a separate
   profile. There is no recovery/transfer flow yet, nor a complete anti-smurf/anti-cheat system.
-* The free deployment uses `ACCOUNT_STORAGE=mysql` and backend-only `MYSQL_*`
-  settings. `server/MySqlPersistence.ts` verifies TLS certificates/hostnames, creates
+* The free deployment uses `ACCOUNT_STORAGE=postgres` and a backend-only `DATABASE_URL`.
+  `server/PostgresPersistence.ts` verifies TLS certificates/hostnames, creates
   `aci_accounts` and loads profiles before accepting players. Only changed profiles
   are written, every 15 seconds and on explicit completion/flush/shutdown; failed
-  writes stay in memory for retry and make `/health` return 503. Startup database
+  writes stay in memory for retry and make `/ready` return 503. Startup database
   failures stop startup instead of silently creating empty file saves. An abrupt
   crash can lose recent unsaved progress. See [free setup](ONLINE_DEPLOYMENT.md).
-* Without MySQL configuration, `npm start` writes `server-data/accounts.json` (or `DATA_DIR/accounts.json`) through
+* With local file storage, `npm start` writes `server-data/accounts.json` (or `DATA_DIR/accounts.json`) through
   an atomic temporary-file/rename, periodically and on match completion/shutdown.
   Only profiles with progress are written: a connection that never earns anything is never
   stored, and at most 5,000 such idle profiles stay in memory for quick reconnects.

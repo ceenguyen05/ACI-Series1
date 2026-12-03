@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
-# Free backend + external Aiven Free MySQL. No paid disk is provisioned.
+# Free backend + external Neon PostgreSQL. No paid disk is provisioned.
 # Follow docs/ONLINE_DEPLOYMENT.md before creating the Blueprint.
 services:
   - type: web
@@ -17,18 +17,8 @@ services:
       - key: NODE_ENV
         value: production
       - key: ACCOUNT_STORAGE
-        value: mysql
-      - key: MYSQL_HOST
-        sync: false
-      - key: MYSQL_PORT
-        sync: false
-      - key: MYSQL_USER
-        sync: false
-      - key: MYSQL_PASSWORD
-        sync: false
-      - key: MYSQL_DATABASE
-        sync: false
-      - key: MYSQL_SSL_CA
+        value: postgres
+      - key: DATABASE_URL
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false

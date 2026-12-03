@@ -35,7 +35,7 @@ ACI-SND/
 │  ├─ LobbyService.ts      #   rooms, codes, matchmaking queue, bot fill, rewards, rank settlement
 │  ├─ matchmaking.ts       #   pure queue / skill-window / team-balance rules
 │  ├─ AccountStore.ts      #   anonymous device profiles and server-owned careers
-│  └─ MySqlPersistence.ts  #   optional MySQL storage adapter
+│  └─ PostgresPersistence.ts  #   optional PostgreSQL storage adapter
 ├─ src/
 │  ├─ main.ts              # bootstrap + loading screen
 │  ├─ app/                 # application layer
@@ -126,7 +126,7 @@ authoritative multiplayer server.
 | `npm run check` | Typecheck + tests + production build: exactly what CI runs on every push |
 | `npm run check:boot` | Serves the build from `/ACI-SND/` (like GitHub Pages), boots it in headless Chromium, starts a Search & Destroy match and a Zombies game, and fails on any missing file or error. Runs in CI; needs a build first |
 | `npm run typecheck` | Strict TypeScript checks |
-| `npm test` | 320+ unit, simulation and server tests. `tests/online/` covers rooms, matchmaking, input validation, snapshot replication and prediction, a real WebSocket server, MySQL/file storage, XP and ranks. `tests/zombies/` has the Zombies tests (formulas, layout validity, waves, points, purchases, perks, revives, specials, power-ups, box and forge, every zombie kind, a bot squad, motor tunnelling) plus the Search & Destroy suite (plus an optional balance report), including prone and slide (clearance, hitboxes, crouch modes), Gunsmith attachments, rebuy/auto-buy, mantling, coyote time, burst fire, stun, throwing knives, the heartbeat sensor, pings and killcam recording, including movement (crouch-jump, stamina), wallbangs, foot placement, weapon handling, input buffering, aim assist, every gadget, the stim pistol, barricades, launchers, C4 and killstreaks. They cover map connectivity, prop/wall overlap, raycasts, damage/armor, spray patterns, economy, and **complete bot-vs-bot matches** (rounds, plants, halftime swap, money limits) |
+| `npm test` | 320+ unit, simulation and server tests. `tests/online/` covers rooms, matchmaking, input validation, snapshot replication and prediction, a real WebSocket server, PostgreSQL/file storage, XP and ranks. `tests/zombies/` has the Zombies tests (formulas, layout validity, waves, points, purchases, perks, revives, specials, power-ups, box and forge, every zombie kind, a bot squad, motor tunnelling) plus the Search & Destroy suite (plus an optional balance report), including prone and slide (clearance, hitboxes, crouch modes), Gunsmith attachments, rebuy/auto-buy, mantling, coyote time, burst fire, stun, throwing knives, the heartbeat sensor, pings and killcam recording, including movement (crouch-jump, stamina), wallbangs, foot placement, weapon handling, input buffering, aim assist, every gadget, the stim pistol, barricades, launchers, C4 and killstreaks. They cover map connectivity, prop/wall overlap, raycasts, damage/armor, spray patterns, economy, and **complete bot-vs-bot matches** (rounds, plants, halftime swap, money limits) |
 | `npm run smoke` | Builds, serves, and drives the real game in headless Chromium: title → every menu page → start match → buy menu purchase → quality presets with FPS readout → an accelerated all-bot match until it ends. Fails on any console error and saves screenshots to `screenshots/` |
 | `npm run screenshots` | Visual tour of 16 map locations and 8 view models (`screenshots/tour/`) |
 | `npm run perf` | FPS per graphics preset on your GPU |
@@ -166,7 +166,7 @@ GitHub Actions runs on every push and pull request:
 |---|---|---|
 | Game website | Vercel (Git integration) or GitHub Pages | Static `dist/` from `npm run build`; set `VITE_MULTIPLAYER_URL` to the game server's `wss://…/online` |
 | Multiplayer server | Render (`render.yaml`) or any Node/Docker host | `npm start`; Render redeploys `main` after CI passes |
-| Online profiles | MySQL (Aiven) or a persistent `DATA_DIR` volume | Server-only credentials, never `VITE_*` |
+| Online profiles | PostgreSQL (Neon) or a persistent `DATA_DIR` volume | Server-only credentials, never `VITE_*` |
 
 Step-by-step setup: [ONLINE_DEPLOYMENT.md](ONLINE_DEPLOYMENT.md). CI, Pages, rollback and
 troubleshooting: [DEPLOYMENT.md](DEPLOYMENT.md).

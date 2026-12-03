@@ -24,7 +24,7 @@ export class AccountStore {
   private saved = new Map<string, string>();
   private pending: Promise<void> | null = null;
   private saveFailed = false;
-  get storage() { return this.persistence ? 'mysql' : this.file ? 'file' : 'memory'; }
+  get storage() { return this.persistence ? 'postgres' : this.file ? 'file' : 'memory'; }
   get healthy() { return !this.saveFailed; }
   /** Load durable records before accepting connections; database failure never resets careers. */
   static async fromPersistence(persistence: AccountPersistence) {

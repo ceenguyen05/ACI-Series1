@@ -156,9 +156,9 @@ Click the game to capture the mouse; press **Esc** to pause and release it.
 |---|---|
 | Game | TypeScript, Three.js, Vite, WebAudio |
 | Multiplayer server | Node.js + WebSockets, 64-tick authoritative simulation |
-| Player profiles | MySQL |
+| Player profiles | PostgreSQL |
 | Testing | Vitest (320+ tests, including full bot-vs-bot matches) and Playwright browser checks |
-| Hosting | Vercel (website), Render (game server), Aiven (MySQL) |
+| Hosting | Vercel (website), Render (game server), Neon (PostgreSQL) |
 
 The game simulation never touches the DOM or WebGL. The renderer, audio and UI only read its
 state and events, which is why the exact same code runs in the browser, in Node tests and on
@@ -173,7 +173,8 @@ the multiplayer server.
 | Map layout and callouts | [docs/MAP.md](docs/MAP.md) |
 | XP, daily streaks, ranks and matchmaking | [docs/PROGRESSION.md](docs/PROGRESSION.md) |
 | Online multiplayer and rooms | [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md) |
-| Hosting it yourself (Vercel + Render + MySQL, free plans) | [docs/ONLINE_DEPLOYMENT.md](docs/ONLINE_DEPLOYMENT.md) |
+| Hosting it yourself (Vercel + Render + Neon) | [docs/ONLINE_DEPLOYMENT.md](docs/ONLINE_DEPLOYMENT.md) |
+| Moving existing profiles from Aiven to Neon | [docs/NEON_MIGRATION.md](docs/NEON_MIGRATION.md) |
 | Project structure, tests and tools | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) |
 | CI, deploys and rollback | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Movement and visual overhaul | [docs/POLISH.md](docs/POLISH.md) |

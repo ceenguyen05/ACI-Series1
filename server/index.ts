@@ -88,7 +88,7 @@ export function createGameServer(options: { origins?: string[]; maxClients?: num
   const heartbeat = setInterval(() => { for (const ws of wss.clients) { if (!alive.has(ws)) ws.terminate(); else { alive.delete(ws); ws.ping(); } } }, 15_000);
   const persist = () => { void Promise.resolve().then(() => lobby.accounts.flush()).catch(() => console.error('Online profile save failed. Check server storage.')); };
   // Match results flush immediately; this timer only bounds how much mid-match XP a crash can lose.
-  const persistence = setInterval(persist, lobby.accounts.storage === 'mysql' ? 15_000 : 5000);
+  const persistence = setInterval(persist, lobby.accounts.storage === 'postgres' ? 15_000 : 5000);
   const close = async () => {
     lobby.shuttingDown = true;
     clearInterval(tick); clearInterval(snapshots); clearInterval(heartbeat); clearInterval(persistence);
@@ -102,12 +102,23 @@ export function createGameServer(options: { origins?: string[]; maxClients?: num
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const storage = process.env.ACCOUNT_STORAGE ?? (process.env.MYSQL_HOST ? 'mysql' : 'file');
-  if (!['file', 'mysql'].includes(storage)) throw new Error('ACCOUNT_STORAGE must be file or mysql');
+  const configuredStorage = process.env.ACCOUNT_STORAGE;
+  if (configuredStorage === 'mysql' || (!configuredStorage && !process.env.DATABASE_URL && process.env.MYSQL_HOST)) {
+    throw new Error('MySQL profile storage has moved to PostgreSQL. See docs/NEON_MIGRATION.md');
+  }
+  const storage = configuredStorage ?? (process.env.DATABASE_URL ? 'postgres' : 'file');
+  if (!['file', 'postgres'].includes(storage)) throw new Error('ACCOUNT_STORAGE must be file or postgres');
   let accounts: AccountStore;
-  if (storage === 'mysql') {
-    const { mysqlPersistence } = await import('./MySqlPersistence');
-    accounts = await AccountStore.fromPersistence(mysqlPersistence());
+  if (storage === 'postgres') {
+    const { postgresPersistence } = await import('./PostgresPersistence');
+    const persistence = postgresPersistence();
+    try {
+      accounts = await AccountStore.fromPersistence(persistence);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      const detail = code && /^[A-Z0-9_]+$/.test(code) ? ` (${code})` : '';
+      throw new Error(`Could not load PostgreSQL profiles${detail}. Check DATABASE_URL, database access and stored data.`);
+    }
   } else accounts = new AccountStore(resolve(process.env.DATA_DIR ?? 'server-data', 'accounts.json'));
   const app = createGameServer({ accounts });
   const port = Number(process.env.PORT ?? 3001);

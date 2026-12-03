@@ -2,7 +2,7 @@
 
 For the step-by-step GitHub + Vercel frontend + Render backend setup, start with
 [ONLINE_DEPLOYMENT.md](ONLINE_DEPLOYMENT.md). The included `render.yaml` provisions
-one Free backend with external MySQL storage and deploys after GitHub checks pass.
+one Free backend with external Neon PostgreSQL storage and deploys after GitHub checks pass.
 
 The game has a dedicated authoritative multiplayer server and an online menu. Both
 S&D and Zombies are available offline through **Play Now** and online through **Play
@@ -169,5 +169,5 @@ current `dist` build (the command builds automatically).
 It also verifies online Zombies with two human clients and one ally, shared gates/power,
 forged weapon stats, a real-key teammate revive, Armory purchases, XP/streak results,
 identity resume, the Career page and separate offline XP. Persistent online profiles
-use MySQL on the free deployment, or a persistent `DATA_DIR` for the file-storage alternative;
+use Neon PostgreSQL on the free deployment, or a persistent `DATA_DIR` for the file-storage alternative;
 see [progression storage](PROGRESSION.md#persistence-and-trust-boundaries).

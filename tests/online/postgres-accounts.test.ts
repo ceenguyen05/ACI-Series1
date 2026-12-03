@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AccountStore, type Account, type AccountPersistence } from '../../server/AccountStore';
-import { mysqlOptions } from '../../server/MySqlPersistence';
+import { postgresOptions } from '../../server/PostgresPersistence';
 import { awardAction, newCareer, XP } from '../../src/progression/career';
 import { createGameServer } from '../../server/index';
 
@@ -78,12 +78,12 @@ describe('database-backed online careers', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const response = await fetch(`http://127.0.0.1:${address.port}/health`);
-      expect(response.status).toBe(200); expect(await response.json()).toMatchObject({ status: 'ok', storage: 'mysql' });
+      expect(response.status).toBe(200); expect(await response.json()).toMatchObject({ status: 'ok', storage: 'postgres' });
       const login = accounts.authenticate(); awardAction(login.account.career, 'defuse', 0); accounts.changed();
       adapter.save.mockRejectedValueOnce(new Error('Database offline')); await accounts.flush();
       // Liveness stays 200 so the host never restarts live matches over a database blip; readiness reports it.
       const live = await fetch(`http://127.0.0.1:${address.port}/health`);
-      expect(live.status).toBe(200); expect(await live.json()).toMatchObject({ status: 'storage_unavailable', storage: 'mysql' });
+      expect(live.status).toBe(200); expect(await live.json()).toMatchObject({ status: 'storage_unavailable', storage: 'postgres' });
       const ready = await fetch(`http://127.0.0.1:${address.port}/ready`);
       expect(ready.status).toBe(503);
     } finally { await app.close(); log.mockRestore(); }
@@ -91,16 +91,18 @@ describe('database-backed online careers', () => {
   });
 });
 
-describe('Aiven connection configuration', () => {
-  const env = { MYSQL_HOST: 'db.aivencloud.com', MYSQL_PORT: '12345', MYSQL_USER: 'avnadmin', MYSQL_PASSWORD: 'example password',
-    MYSQL_DATABASE: 'defaultdb', MYSQL_SSL_CA: '-----BEGIN CERTIFICATE-----\\nexample\\n-----END CERTIFICATE-----' };
+describe('PostgreSQL connection configuration', () => {
+  const address = 'postgresql://owner:p%40ss@ep-example-pooler.us-east-2.aws.neon.tech/neondb';
   it('keeps certificate and hostname checks enabled with a small backend-only connection pool', () => {
-    expect(mysqlOptions(env)).toMatchObject({ host: env.MYSQL_HOST, port: 12345, password: env.MYSQL_PASSWORD,
-      connectionLimit: 2, ssl: { rejectUnauthorized: true, verifyIdentity: true, ca: env.MYSQL_SSL_CA.replace(/\\n/g, '\n') } });
+    expect(postgresOptions({ DATABASE_URL: `${address}?sslmode=require&channel_binding=require` })).toMatchObject({
+      connectionString: address, ssl: { rejectUnauthorized: true }, enableChannelBinding: true, max: 2,
+    });
+    expect(postgresOptions({ DATABASE_URL: `${address}?sslmode=no-verify` }).ssl).toEqual({ rejectUnauthorized: true });
   });
-  it('rejects missing credentials, invalid ports and a certificate filename used instead of its contents', () => {
-    expect(() => mysqlOptions({ ...env, MYSQL_PASSWORD: '' })).toThrow('MYSQL_PASSWORD');
-    expect(() => mysqlOptions({ ...env, MYSQL_PORT: '0' })).toThrow('MYSQL_PORT');
-    expect(() => mysqlOptions({ ...env, MYSQL_SSL_CA: 'ca.pem' })).toThrow('certificate');
+  it('rejects missing or malformed URLs and limits plaintext connections to local development', () => {
+    expect(() => postgresOptions({})).toThrow('Set DATABASE_URL');
+    expect(() => postgresOptions({ DATABASE_URL: 'mysql://user:password@host/db' })).toThrow('PostgreSQL');
+    expect(() => postgresOptions({ DATABASE_URL: `${address}?sslmode=disable` })).toThrow('only for local');
+    expect(postgresOptions({ DATABASE_URL: 'postgresql://player:password@127.0.0.1:5432/aci?sslmode=disable' }).ssl).toBe(false);
   });
 });

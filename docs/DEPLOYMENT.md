@@ -1,6 +1,6 @@
 # Deployment & CI
 
-For **Vercel Free frontend + Render Free backend + Aiven Free MySQL**, follow the step-by-step
+For **Vercel frontend + Render backend + Neon PostgreSQL**, follow the step-by-step
 [online deployment guide](ONLINE_DEPLOYMENT.md). Set the GitHub Actions repository
 variable `DEPLOY_GITHUB_PAGES=false` if you do not want Pages publishing; all CI checks
 still run on `main`. Without that variable, the Pages flow below remains enabled.
@@ -13,7 +13,7 @@ change and publishes `main` to **GitHub Pages**:
 The frontend also works with the existing GitHub-to-Vercel deployment. Online Search &
 Destroy and Zombies use a persistent Node game server; configure `VITE_MULTIPLAYER_URL` in Vercel
 and host that process separately. See [multiplayer hosting](MULTIPLAYER.md#keep-the-frontend-on-vercel)
-for the exact setup and current Vercel WebSocket constraints. Use MySQL for free-hosted
+for the exact setup and current Vercel WebSocket constraints. Use Neon PostgreSQL for free-hosted
 XP, ranks and profiles, or a persistent `DATA_DIR` volume for file storage on another host; [progression documentation](PROGRESSION.md)
 describes the account/storage boundaries.
 
