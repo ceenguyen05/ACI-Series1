@@ -1,7 +1,6 @@
-// Deploy boot check (runs in CI before every GitHub Pages deploy, and locally with `npm run check:boot`).
+// Local production boot check (`npm run check:boot`).
 //
-// Serves the production build from a sub-path exactly like GitHub Pages does
-// (https://<user>.github.io/<repo>/), loads it in headless Chromium and verifies that:
+// Serves the production build from a sub-path to catch broken asset paths in headless Chromium:
 //   - every asset resolves under the sub-path (no 404s – catches broken base paths),
 //   - the title screen, menu and a match start without any console or page errors,
 //   - the simulation runs (10 s of match time stepped in the page).
@@ -23,7 +22,7 @@ const DIST = resolve('dist');
 
 if (!process.argv.includes('--no-build')) await build({ logLevel: 'warn' });
 
-// ---- minimal static server: dist/ mounted at /<repo>/ (like GitHub Pages) -----------------
+// ---- minimal static server: dist/ mounted at /<repo>/ -------------------------------------
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',

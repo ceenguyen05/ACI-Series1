@@ -3,7 +3,7 @@
 # Follow docs/ONLINE_DEPLOYMENT.md before creating the Blueprint.
 services:
   - type: web
-    name: aci-snd-online
+    name: 'aci:series1'
     runtime: node
     plan: free
     region: ohio

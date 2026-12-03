@@ -5,7 +5,7 @@
 ## How it was checked
 
 - [ ] `npm run check` (typecheck, tests, build) passes
-- [ ] `npm run check:boot` passes (the built game boots from the GitHub Pages sub-path)
+- [ ] `npm run check:boot` passes locally for browser-facing changes
 - [ ] Played it locally (`npm run dev`) – for gameplay, UI or graphics changes
 - [ ] GPU checks for big gameplay / rendering changes: `npm run smoke`, `npm run test:keys`, `npm run test:handling`, `npm run test:visual`
 - [ ] Map geometry changed → re-baked lighting with `npm run bake` and committed `public/lightmaps/`

@@ -78,7 +78,7 @@ and output directory `dist`. No frontend framework migration is needed.
    enough for a match. Use `npm ci`, `npm run build`, `npm start`, or the Dockerfile.
    Configure the host to redeploy this same GitHub repository when desired.
 2. Set its `ALLOWED_ORIGINS` to the exact frontend origins, comma-separated, for example
-   `https://your-game.vercel.app,https://ceenguyen05.github.io`. An origin contains no
+   `https://your-game.vercel.app`. An origin contains no
    path or trailing slash. Add preview/custom domains explicitly if you use them.
    This server checks the browser Origin during the WebSocket upgrade. If the variable
    is empty, origins are unrestricted for convenient local development.
@@ -86,8 +86,6 @@ and output directory `dist`. No frontend framework migration is needed.
    `VITE_MULTIPLAYER_URL=wss://your-game-server.example/online` for Production (and
    Preview if wanted), then redeploy. Vite embeds this public address at build time;
    it is not a secret. Never use a localhost address in a deployed frontend.
-   To configure the GitHub Pages build too, set the repository Actions variable
-   `VITE_MULTIPLAYER_URL` to the same value; the build workflow reads it.
 4. Open the Vercel URL on two different devices. Choose **Play Online**, create a
    private room, share its code, join, then choose **Play now**. You can inspect/change
    the endpoint under **Game server connection** in the online menu without rebuilding;

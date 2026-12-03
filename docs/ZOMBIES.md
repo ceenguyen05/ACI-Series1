@@ -288,6 +288,6 @@ power-ups during extraction.
 | `npx vitest run tests/zombies/zombies-review.test.ts` | Regression coverage for attacks through cover, committed swipes, armor capacity / feedback, revive cancellation / ownership / timing / protection, radar updates, frenzy caps, pickups through cover, a locked-lobby exfil route, bot extraction orders and post-game state |
 | `npx vitest run tests/zombies/zombies-models.test.ts` | Material lighting isolation, batching while retaining animated pivots / LEDs, and cached geometry ownership |
 | `SOAK=1 npx vitest run tests/zombies/zombies-soak.test.ts --silent=false` | Long all-bot games (5 / 3 / 1 bots). Checks no wave stalls and nobody ends up in a closed area, and prints progression and per-system timings. About 0.3–0.5 ms per simulation tick |
-| `npm run check:boot` | CI: boots S&D *and* Zombies from the GitHub Pages sub-path |
+| `npm run check:boot` | Local headless browser check that boots S&D and Zombies from the production build |
 | `npm run test:zombies` | Browser run through the new menus and a real game, then staged shots of every zombie type, the machines, power-ups, hazards, downed / revive, armory, exfil and the end screen, plus horde FPS. Fails on console errors. Screenshots go to `screenshots/zombies/` |
 | `node scripts/perf/zombies-perf.mjs --no-build` | A fixed 24-zombie scene with CPU update / render timings, draw-call counts, culling comparison and prop-cost isolation. Writes `screenshots/zombies/performance.json`. FPS varies with laptop load; compare submission counts as well as frame rate. |

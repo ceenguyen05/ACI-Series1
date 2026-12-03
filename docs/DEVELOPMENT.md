@@ -24,8 +24,7 @@ npm run preview      # serves dist/ locally
 ```
 ACI-SND/
 ├─ .github/
-│  ├─ workflows/ci.yml     # typecheck, tests, build, browser boot check (every push / PR)
-│  ├─ workflows/deploy.yml # CI, then publish to GitHub Pages (push to main)
+│  ├─ workflows/ci.yml     # typecheck, tests and build (main / PRs)
 │  └─ ISSUE_TEMPLATE/, pull_request_template.md, CODEOWNERS
 ├─ index.html              # page shell (canvas + UI root)
 ├─ Dockerfile, render.yaml # game server container / Render Blueprint (see docs/ONLINE_DEPLOYMENT.md)
@@ -123,8 +122,8 @@ authoritative multiplayer server.
 
 | Command | What it does |
 |---|---|
-| `npm run check` | Typecheck + tests + production build: exactly what CI runs on every push |
-| `npm run check:boot` | Serves the build from `/ACI-SND/` (like GitHub Pages), boots it in headless Chromium, starts a Search & Destroy match and a Zombies game, and fails on any missing file or error. Runs in CI; needs a build first |
+| `npm run check` | Runs typecheck, tests and a production build, as in CI |
+| `npm run check:boot` | Local headless Chromium check for missing assets and browser errors. Starts Search & Destroy and Zombies and needs a build first |
 | `npm run typecheck` | Strict TypeScript checks |
 | `npm test` | 320+ unit, simulation and server tests. `tests/online/` covers rooms, matchmaking, input validation, snapshot replication and prediction, a real WebSocket server, PostgreSQL/file storage, XP and ranks. `tests/zombies/` has the Zombies tests (formulas, layout validity, waves, points, purchases, perks, revives, specials, power-ups, box and forge, every zombie kind, a bot squad, motor tunnelling) plus the Search & Destroy suite (plus an optional balance report), including prone and slide (clearance, hitboxes, crouch modes), Gunsmith attachments, rebuy/auto-buy, mantling, coyote time, burst fire, stun, throwing knives, the heartbeat sensor, pings and killcam recording, including movement (crouch-jump, stamina), wallbangs, foot placement, weapon handling, input buffering, aim assist, every gadget, the stim pistol, barricades, launchers, C4 and killstreaks. They cover map connectivity, prop/wall overlap, raycasts, damage/armor, spray patterns, economy, and **complete bot-vs-bot matches** (rounds, plants, halftime swap, money limits) |
 | `npm run smoke` | Builds, serves, and drives the real game in headless Chromium: title → every menu page → start match → buy menu purchase → quality presets with FPS readout → an accelerated all-bot match until it ends. Fails on any console error and saves screenshots to `screenshots/` |
@@ -159,12 +158,12 @@ GitHub Actions runs on every push and pull request:
 
 | Event | What runs |
 |---|---|
-| Push to any other branch / open a PR | **CI**: typecheck, tests, build, then a browser boot check of the build |
-| Push to `main` (or Actions → *Deploy to GitHub Pages* → Run workflow) | **CI**, then the tested build is published to GitHub Pages (set the Actions variable `DEPLOY_GITHUB_PAGES=false` to skip Pages) |
+| Open or update a PR | GitHub Actions runs `npm run check` |
+| Push to `main` | GitHub Actions runs `npm run check`. Vercel deploys the website through its Git integration, and Render waits for CI before deploying the game server |
 
 | Piece | Host | Deploys |
 |---|---|---|
-| Game website | Vercel (Git integration) or GitHub Pages | Static `dist/` from `npm run build`; set `VITE_MULTIPLAYER_URL` to the game server's `wss://…/online` |
+| Game website | Vercel (Git integration) | Static `dist/` from `npm run build`. Set `VITE_MULTIPLAYER_URL` to the game server's `wss://…/online` |
 | Multiplayer server | Render (`render.yaml`) or any Node/Docker host | `npm start`; Render redeploys `main` after CI passes |
 | Online profiles | PostgreSQL (Neon) or a persistent `DATA_DIR` volume | Server-only credentials, never `VITE_*` |
 

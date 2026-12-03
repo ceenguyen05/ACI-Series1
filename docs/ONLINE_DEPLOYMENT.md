@@ -23,41 +23,22 @@ For an existing Aiven deployment, follow [Move ACI-SND from Aiven to Neon](NEON_
 
 ## 2. GitHub: push the updated code
 
-1. In your repository, ensure **Settings > Actions > General** allows GitHub Actions.
-2. For Vercel-only website hosting, add a repository variable under **Settings >
-   Secrets and variables > Actions > Variables > New repository variable**:
-
-   | Name | Value |
-   |---|---|
-   | `DEPLOY_GITHUB_PAGES` | `false` |
-
-   This skips Pages publishing while keeping the checks Render waits for. Leave the
-   variable unset only if you also want GitHub Pages and already configured it.
-3. On your computer, push the complete pending game changes, including the new
-   PostgreSQL code, `package.json`, `package-lock.json`, and `render.yaml`:
-
-   ```powershell
-   cd C:\Users\caseyn\Downloads\ACI-SND
-   npm run check
-   git status --short
-   git add .
-   git commit -m "Set up multiplayer hosting with Neon saves"
-   git push origin main
-   ```
-
-   Review the file list before staging. `.env` files and `server-data/` are ignored;
-   `.env.example` contains examples only. For protected `main`, merge a pull request.
-4. Wait for GitHub's **Typecheck, tests and build** and **Browser boot check** to pass.
-   On `main`, these are inside **Deploy to GitHub Pages**, even when its publishing
-   job is skipped. Keep that workflow enabled.
+1. Keep GitHub Actions enabled under **Settings > Actions > General**.
+2. Run `npm run check` locally, then push or merge the updated code into `main`.
+3. Wait for the **Typecheck, tests and build** job in the **CI** workflow to pass.
+   Vercel deploys the website through its Git integration. Render waits for the CI check before deploying the server.
 
 ## 3. Render: deploy the free backend
 
+If the backend already exists, use its connected Blueprint. The `name` in
+`render.yaml` must match the name on the Render web service. This repo uses
+`aci:series1`. Push to the connected branch to update the existing service.
+The steps below are for a first-time setup.
+
 1. Sign in at [dashboard.render.com](https://dashboard.render.com/). Choose **New >
-   Blueprint**, connect your GitHub account, and select `ACI-SND`. Connecting through
+   Blueprint**, connect your GitHub account, and select the game's repository. Connecting through
    GitHub enables automatic deployment; do not use the public-repository-URL option.
-2. Select branch **main**, Blueprint path **render.yaml**, and a Blueprint name such
-   as `aci-online-free`.
+2. Select branch **main** and Blueprint path **render.yaml**, then choose a Blueprint display name.
 3. Fill in the prompted variables:
 
    | Variable | What to enter |
@@ -66,8 +47,7 @@ For an existing Aiven deployment, follow [Move ACI-SND from Aiven to Neon](NEON_
    | `DATABASE_URL` | Pooled connection string from Neon |
 
    Website origins have no trailing slash or path. For multiple websites, separate
-   exact origins with commas. Example:
-   `https://YOUR-GAME.vercel.app,https://ceenguyen05.github.io`.
+   exact origins with commas.
    Add each preview/custom website origin explicitly; wildcards are not supported.
 4. Before deploying, confirm **Free** and **no disk**. The Blueprint also sets:
 
@@ -85,7 +65,7 @@ For an existing Aiven deployment, follow [Move ACI-SND from Aiven to Neon](NEON_
 
    Render supplies `PORT`. No `DATA_DIR`, disk, Docker configuration, or paid Render
    database is needed. The Blueprint uses Ohio; edit `region` before creation if desired.
-5. Choose **Deploy Blueprint**. Open the resulting **aci-snd-online** service and
+5. Choose **Deploy Blueprint**. Open the resulting **aci:series1** service and
    wait for **Live**. Copy its actual `https://...onrender.com` URL.
 6. Visit `https://YOUR-BACKEND.onrender.com/ready` with your actual hostname. Wait
    until you see JSON containing **`"status":"ok"` and `"storage":"postgres"`**.
@@ -121,9 +101,7 @@ resources. This guide is for a fresh Neon deployment. The [cutover guide](NEON_M
    address. Keep the Neon connection string in Render’s backend environment.
 4. Save and **Redeploy** your production deployment. Vite embeds this address during
    the build; saving the variable alone does not update the existing website.
-5. If you also use GitHub Pages, set the same `VITE_MULTIPLAYER_URL` as a GitHub
-   Actions repository variable and rerun its workflow. Preview deployments need the
-   Vercel variable too, plus their exact website origins in Render's allow-list.
+5. Preview deployments need the Vercel variable too, plus their exact website origins in Render's allow-list.
 
 [Vercel environment settings](https://vercel.com/docs/environment-variables/managing-environment-variables)
 
@@ -189,6 +167,6 @@ and redeploy; never commit those values.
 | Health works but multiplayer gets 403 | `ALLOWED_ORIGINS` exactly matches the actual Vercel website origin, with no path/trailing slash; also check capacity. |
 | Profile already connected | Close the other tab using that browser identity; use separate profiles to test multiple players. |
 | Progress looks reset | Confirm the same browser credential and backend hostname, plus `storage: postgres`. Changing the endpoint creates a separate browser identity. |
-| Render does not auto-deploy | Ensure GitHub is connected and all checks passed. Set `DEPLOY_GITHUB_PAGES=false` if unused Pages publishing fails. |
+| Render does not auto-deploy | Check that GitHub is connected and **Typecheck, tests and build** passed on the latest `main` commit. |
 
 Implementation details: [multiplayer](MULTIPLAYER.md) / [progression](PROGRESSION.md).

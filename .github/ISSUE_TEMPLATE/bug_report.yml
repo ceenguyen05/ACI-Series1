@@ -37,7 +37,7 @@ body:
     id: version
     attributes:
       label: Build
-      description: Open <site>/version.json and paste the commit, or say "local".
+      description: Share the commit if you know it. Otherwise include the game URL or say "local".
   - type: input
     id: browser
     attributes:
